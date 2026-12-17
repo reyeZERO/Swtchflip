@@ -4,7 +4,7 @@
 
 ![Overview](renders/_overview.png)
 
-> **Status: Rev A.1, layout-verified, not yet test-printed.** The plan-view layout comes from an X-ray of the console, to about ±1 mm. Several heights are still estimates, so print the deck halves as a **fit test** before committing to a full build. The measurements still needed are in [`docs/MEASUREMENT_CHECKLIST.md`](docs/MEASUREMENT_CHECKLIST.md).
+> **Status: Rev A.2 (Reell TI-C5M hinge), layout-verified, not yet test-printed.** The plan-view layout comes from an X-ray of the console, to about ±1 mm. Several heights are still estimates, so print the deck halves as a **fit test** before committing to a full build. The measurements still needed are in [`docs/MEASUREMENT_CHECKLIST.md`](docs/MEASUREMENT_CHECKLIST.md).
 
 ---
 
@@ -13,7 +13,7 @@
 | Folder / file | What it is |
 |---|---|
 | [`stl/`](stl/) | Print-ready STL for each part. GitHub shows them in a 3D viewer when you click one. |
-| [`stl/assembly/`](stl/assembly/) | Whole-device previews (`assembly_closed.stl`, `assembly_open_150.stl`), plus [`swtchflip_revA1_all_parts.3mf`](stl/assembly/swtchflip_revA1_all_parts.3mf), which has every part named and laid flat in print orientation. The 3MF is a container, not a single plate: arrange it per plate in your slicer. |
+| [`stl/assembly/`](stl/assembly/) | Whole-device previews (`assembly_closed.stl`, `assembly_open_150.stl`), TI-C5M stand-in models (`ti_mock_*.stl`, not for printing), plus [`swtchflip_all_parts.3mf`](stl/assembly/swtchflip_all_parts.3mf), which has every part named and laid flat in print orientation. The 3MF is a container, not a single plate: arrange it per plate in your slicer. |
 | [`cad/params.scad`](cad/params.scad) | **Every dimension lives here.** Change a value and re-export. |
 | [`cad/flip_shell.scad`](cad/flip_shell.scad) | The geometry (OpenSCAD). Choose a part with `-D part="..."`. |
 | [`DESIGN.md`](DESIGN.md) | Full engineering document: verified vs. assumed, coordinate tables, Z-stack, hinge, assembly order, BOM and risks. |
@@ -35,13 +35,15 @@
 | D-pad | [`dpad.stl`](stl/dpad.stl) | 25.7 × 25.7 × 4.6 | 1 | PETG | flat |
 | Button cap (A/B/X/Y) | [`btn_cap.stl`](stl/btn_cap.stl) | 9.3 × 9.3 × 4.2 | 4 | PETG | flat, 0.12 mm layers |
 | Stick cradle | [`stick_cradle.stl`](stl/stick_cradle.stl) | 24 × 24 × 3.0 | 2 | PETG | flat |
+| TI-C5M saddle caps (L + R in one file) | [`ti_caps.stl`](stl/ti_caps.stl) | 12–13 × 10 × 5 each | 2 | CF-PETG | flat face down |
+| **TI-C5M fit coupon: print first** | [`ti_coupon.stl`](stl/ti_coupon.stl) | 35 × 16 × 10 | 1 | same as lid/deck | as exported |
 
 Not modelled yet (planned, see `DESIGN.md` §7): shoulder and trigger levers, Joy-Con carriers, rail-dock clamps, exhaust shroud, I/O shelf clamp and side-button caps.
 
 ## Key specs
 
 - **Closed size:** 178 × 114 × 33 mm (22 deck + 1 bumper + 10 lid).
-- **Hinge:** two micro friction hinges with an **integral 160° stop**, plus a clock-spring FPC pass-through in the middle knuckles. Collision-checked from 0° to 160°.
+- **Hinge:** 2 × **Reell TI-C5M-0.15-02** torque inserts (0.30 N·m total, 30k cycles). The housing is pressed into the lid; the shaft end drops into a deck saddle closed by a screw-on cap. The **160° stop** is the flex-rotor tongue landing flat on the cradle wall, about 36 mm of contact, and is collision-checked from 0° to 160°. A clock-spring FPC pass-through runs in the middle knuckles. Details are in `DESIGN.md` §6.
 - **Catch:** 4 × N52 Ø6 × 3 magnets.
 - **Cooling:** the OEM fan and fin block, with a Ø30 floor intake and rear-wall exhaust louvres.
 - **Modchip:** a 2.4 mm relief under the rear shield (Picofly/HWFLY at the eMMC connector), checked by an `assert`.
@@ -52,9 +54,9 @@ Not modelled yet (planned, see `DESIGN.md` §7): shoulder and trigger levers, Jo
 
 | Item | Qty |
 |---|---|
-| M2 × 4.0 brass heat-set inserts | 29 |
-| M2 screws: × 16 cap / × 6 flat / × 10–12 pan / × 4 | 7 / 6 / 8 / 8 |
-| Micro friction hinge, ≤ Ø6 × 18, 1.0–1.1 kgf·cm, integral 160° stop | 2 |
+| M2 × 4.0 brass heat-set inserts | 31 |
+| M2 screws: × 16 cap / × 8 cap / × 6 flat / × 10–12 pan / × 4 | 7 / 2 / 6 / 8 / 8 |
+| Reell TI-C5M-0.15-02 torque insert | 2 |
 | N52 magnets Ø6 × 3 | 4 (+2 spare) |
 | Extension FPCs (LCD, touch, ALS), ~120 mm, RA copper ≤ 0.12 mm | 3 |
 | PETG ~200 g + CF-PETG ~150 g | — |
@@ -67,13 +69,15 @@ Needs OpenSCAD 2021.01 or newer. The checks need Python 3 with `trimesh`, `manif
 
 ```sh
 cd cad
-for p in deck_bottom deck_top lid_back lid_bezel dpad btn_cap stick_cradle; do
+for p in deck_bottom deck_top lid_back lid_bezel dpad btn_cap stick_cradle ti_caps ti_coupon; do
   openscad -o ../stl/$p.stl -D "part=\"$p\"" flip_shell.scad
 done
 # Each render prints GATE lines and stops with an assert if a clearance is violated.
 
 cd ..
-python3 tools/sweep.py stl 109 28            # watertight + lid sweep 0-180°
+openscad -o stl/assembly/ti_mock_housing.stl -D 'part="ti_mock_housing"' cad/flip_shell.scad
+openscad -o stl/assembly/ti_mock_shaft.stl   -D 'part="ti_mock_shaft"'   cad/flip_shell.scad
+python3 tools/sweep.py stl 109 28 stl/assembly # watertight + lid sweep 0-180° incl. TI-C5M bodies
 python3 tools/internal.py stl cad/params.scad # battery / board / I/O vs shell
 ```
 

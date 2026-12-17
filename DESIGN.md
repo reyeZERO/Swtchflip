@@ -1,4 +1,6 @@
-# Switch "Flip" Clamshell Shell: Rev A.1 Design Package
+# Switch "Flip" Clamshell Shell: Rev A.2 Design Package
+
+> **Rev A.2:** hinge changed to 2 × Reell TI-C5M-0.15-02 torque inserts with screw-on saddle caps; the 160° stop moved to the flex-cradle tongue (§6).
 
 **For:** Nintendo Switch HAC-001 (v1, Erista) or HAC-001(-01) (v2, Mariko) with a Picofly / Hwfly RP2040 modchip
 **Style target:** Retroid Pocket Flip 2–type clamshell (rounded slab, recessed sticks, full-width lid)
@@ -229,24 +231,62 @@ Glass 171 × 100 × 1.1 at Y 2.4. LCD 152 × 88 × 2.8. Bezel lip 1.2. Split at 
 
 ---
 
-## 6. Hinge (unchanged from Rev A, re-verified)
+## 6. Hinge: Reell TI-C5M torque inserts (Rev A.2)
+
+Source: Reell sales drawing **TI-C5M rev P** (sheets 2 and 4, dimensions in mm) and the TI-C5M application and installation guide. Product page: https://reell.com/product-listings/ti-c5m.
 
 | X range | Owner | Function |
 |---|---|---|
-| 40.0–50.0 | deck | friction hinge L fixed leaf + stop lug |
-| 50.3–60.0 | lid | friction hinge L moving leaf + 182° arc pocket |
-| 60.3–84.0 | deck | flex cradle A: LCD eDP extension FPC |
+| 37.0–49.0 | deck | **TI-C5M L shaft-end saddle** (Ø5.05 bore + 3.6 fin key slot pointing −Z) + screw-on cap, M2 at X 39.5 |
+| 49.3–60.0 | lid | **TI-C5M L housing** pocket (pressed in from the X 49.3 face) |
+| 60.3–84.0 | deck | flex cradle A: LCD eDP extension FPC + **160° stop face** |
 | 84.3–93.7 | lid | spine |
-| 94.0–112.0 | deck | flex cradle B: touch + ALS |
-| 112.3–127.7 | lid | friction hinge R moving leaf |
-| 128.0–138.0 | deck | friction hinge R fixed leaf + stop lug |
+| 94.0–112.0 | deck | flex cradle B: touch + ALS + **160° stop face** |
+| 112.3–127.7 | lid | **TI-C5M R housing** pocket (pressed in from the X 127.7 face) |
+| 128.0–141.0 | deck | **TI-C5M R shaft-end saddle** + screw-on cap, M2 at X 138.5 |
 
-- **Torque:** the lid is ~155 g with its CG ~54 mm from the axis, so gravity needs 0.84 kgf·cm. A 1 N touch tap adds 1.06. Total **1.90 kgf·cm** → 2 × 1.0–1.1 kgf·cm friction hinges.
-- **Stop:** buy friction hinges with an **integral steel 160° stop**. The printed lug is a locator only: an abuse push of about 10 N loads it to about 85 MPa shear vs ~30 MPa for PETG.
-- **Flex pass-through (clock-spring):** Ø6.4 deck cradle with a −35°…195° window. Ø4.4 lid rotor with a tongue. FPC wraps ~1.25 turns. RA copper, ≤ 0.12 mm.
+### 6.1 Part: TI-C5M-0.15-02 (× 2)
+
+| Feature | Value (drawing) | Used as |
+|---|---|---|
+| Housing | Ø5 × 10, zinc die-cast, anti-rotation tab 2 wide, 10.2 overall height (tab tip 7.7 from axis) | `ti_d`, `ti_len`, `ti_tab_w`, `ti_tab_r` |
+| Shaft end (-02 single fin) | Ø5 × 6.2, fin 3.6 wide reaching 3.7 from the axis; 16.2 overall | `ti_fin_w`, `ti_fin_r`, `ti_total` |
+| Torque | 0.15 / 0.25 / 0.30 N·m (±30 / ±30 / ±25 %) | **0.15 chosen** |
+| Rotation / life | 360° free (**no stop**); 30,000 cycles of ±135° | stop is in the shell (§6.3) |
+| Limits | not rated for axial force; customer parts aligned within **0.10 mm** | knuckle stack takes axial load |
+| Delrin mounting (sheet 4) | housing bore D2 5.05 ± 0.05; tab slot L3 1.7; shaft bore D1 4.6; fin slot L7 3.2 × L8 3.5; shaft pocket L6 7; wall ≥ 1.25 | basis for FDM fits |
+
+### 6.2 Torque check
+- Lid ~155 g with its CG ~54 mm from the axis → gravity 0.082 N·m; a 1 N touch tap at the screen centre adds 0.104 N·m. **Required: 0.186 N·m.**
+- 2 × TI-C5M-0.15: nominal **0.30 N·m**; worst case −30 % = **0.21 N·m** ≥ 0.186 (13 % margin). The 0.25 grade would give 0.50 N·m, which is too stiff for a handheld.
+- Opening force at the lid front edge (109 mm from the axis): ~2.8 N nominal. The deck (~0.35 kg, CG ~57 mm from the axis) gives ~0.20 N·m, so opening it one-handed lifts the deck. Use two hands, like most stiff clamshells.
+
+### 6.3 160° stop (new)
+The TI-C5M spins freely, so the stop is printed. Small knuckle lugs would see ~85 MPa under a 10 N abuse push, so instead the cradle window in both flex cradles is cut as the **exact swept path of the lid's rotor tongue** from −3° to 160°.
+- At 160° the tongue's top face lands flat on the cradle wall along the full length of both cradles, about 36 mm in total.
+- Under the 1 N·m abuse case that is about 240 N over ~65 mm², roughly **4 MPa** in PETG.
+- The insert is never the stop.
+- Sweep: 0.000 mm³ from 0° to 160°, then 4.4 mm³ per degree past 160° (a hard face stop; the old lugs gave 0.17).
+
+### 6.4 Mounting in this shell
+- **Housing → lid knuckle:**
+  - Pocket: Ø5.05 bore, a Ø5-wide shoulder to 3.7, then a tab slot `ti_tab_slot` = 1.8 to 8.0 from the axis.
+  - The tab points at 160° (closed frame), into the solid lid plate. That leaves ≥ 1.27 mm to the lid top skin and ~1.6 mm to the bezel split.
+  - Press it in axially from the gap face, pushing on the face Reell marks (the shaft-side shoulder).
+  - The tab gives 0.1 mm of press per side (checked by mesh: ~4 mm³ overlap per tab side).
+- **Shaft end → deck saddle:**
+  - The fin drops **radially** into a key slot (3.6 × 3.8 deep, pointing −Z into the solid pedestal).
+  - A screw-on half-cylinder cap (`ti_caps`, M2 × 8 into an insert) closes the saddle from above.
+  - Torque goes through the fin into the pedestal; the cap only holds the shaft down.
+  - With the shaft dropped in radially instead of pressed axially, the interleaved knuckles can go together with no axial sliding.
+- **Fits are printer-dependent:** print `stl/ti_coupon.stl` first.
+  - Left block = lid tab slot. Right block = saddle with key slot.
+  - Tune `ti_tab_slot` (firm press, no cracking) and `ti_fin_slot` (no rotational play) in `params.scad` before printing the lid and deck.
+- **Alignment (≤ 0.10 mm):**
+  - Both inserts sit on the same axis: the lid holds the housings and the deck holds the shafts.
+  - Ream both lid pockets in one pass with a Ø5.05 reamer, or print them at 0.12 mm layers.
+- **Flex pass-through (unchanged):** clock-spring, Ø6.4 deck cradle, Ø4.4 lid rotor with tongue, FPC ~1.25 turns, RA copper ≤ 0.12 mm.
 - **Catch:** 2 × N52 Ø6 × 3 magnet pairs + Ø5 × 1 bumpers.
-
-**Kinematic sweep (Rev A.1 STLs):** 0.000 mm³ interference from 0° to 160°. Stop engages from 161° (0.17 mm³), contact only at the stop lugs.
 
 ---
 
@@ -256,7 +296,9 @@ Glass 171 × 100 × 1.1 at Y 2.4. LCD 152 × 88 × 2.8. Bezel lip 1.2. Split at 
 |---|---|---|---|---|
 | 1 | Deck Bottom (floor, walls to Z 16, ports, louvres, speaker + intake grilles, pins A/E, battery bay, I/O shelf) | CF-PETG | floor down | bridges ≤ 8.6 mm |
 | 2 | Deck Top (face, wells, board bosses, hinge cradles) | PETG | face down on textured PEI | wells at 45° need no support |
-| 3 | Lid Back (+ knuckles, rotors, magnet pockets) | CF-PETG | outer face down | teardrop bores |
+| 3 | Lid Back (+ knuckles, rotors, magnet pockets, TI-C5M housing pockets) | CF-PETG | outer face down | teardrop bores |
+| 3a | TI-C5M saddle caps (2, `ti_caps.stl`) | CF-PETG | flat face down | |
+| 3b | TI-C5M fit coupon (`ti_coupon.stl`) | same as lid/deck | as exported | print first |
 | 4 | Lid Bezel | PETG | visible face down | |
 | 5–12 | D-pad, button caps (+0.55 stem), shoulder + trigger levers, stick cradles, Joy-Con carriers (Neybao-derived, CC BY-SA), rail-dock clamps, exhaust shroud, I/O-module shelf clamp, side-button caps | PETG | flat | |
 
@@ -277,7 +319,12 @@ Slicer: 0.20 mm layers (0.12 for caps), 4–5 perimeters, 5 top/bottom layers, 2
    - power/volume flex to the left-wall caps
 7. Modchip: wires in the channels, Kapton applied, chip inside the keep-out.
 8. Lid: glass into the bezel (0.15 mm tape), LCD in, lid back on (6 × M2).
-9. FPCs through the cradles (1.25 turns on the rotors). Fit the friction hinges, cycle 0–160° 20×, then connect.
+9. Hinge:
+   - Press both TI-C5M housings into the lid knuckles (from the inner faces at X 49.3 / 127.7).
+   - Rotate each shaft so its fin points down when the lid is closed.
+   - Route the FPCs through the cradles (1.25 turns on the rotors).
+   - Lower the lid so both fins drop into the deck saddle key slots, then screw on the two caps (M2 × 8).
+   - Cycle 0–160° 20×, then connect the FPCs.
 10. Join the decks (pins A/E align), 7 × M2 × 16 from below (perimeter screws at (8,8), (170,8), (8,100), (170,100), (37,6), (45,106), (124,106); the front edge between X 43 and 145 is left to the mainboard edge and USB-C, and rear-right X 129–165 to the card/jack module, which sits on four 2.8 mm shelf pads), add feet. Functional test: touch, sticks, Joy-Con attach, fan airflow, card, jack, speakers.
 
 ---
@@ -286,9 +333,10 @@ Slicer: 0.20 mm layers (0.12 for caps), 4–5 perimeters, 5 top/bottom layers, 2
 
 | Item | Spec | Qty |
 |---|---|---|
-| Brass heat-set inserts | M2 × 4.0 (hole 3.2) | 29 |
+| Brass heat-set inserts | M2 × 4.0 (hole 3.2) | 31 |
 | Screws | M2 × 16 cap / M2 × 6 flat / M2 × 10–12 pan / M2 × 4 | 7 / 6 / 8 / 8 |
-| Micro friction hinges | ≤ Ø6 × 18, 1.0–1.1 kgf·cm, **integral 160° stop**, M2 leaves | 2 |
+| Torque inserts | **Reell TI-C5M-0.15-02** (0.15 N·m, single-fin shaft end) | 2 |
+| Cap screws for TI saddles | M2 × 8 cap + M2 × 4.0 insert | 2 |
 | Magnets | N52 Ø6 × 3 axial | 4 (+2) |
 | Bumpers | silicone Ø5 × 1.0 | 4 |
 | Extension FPCs | LCD eDP, touch, ALS: per OEM connector (M03), ~120 mm, RA Cu ≤ 0.12 mm | 3 |
@@ -320,6 +368,8 @@ Slicer: 0.20 mm layers (0.12 for caps), 4–5 perimeters, 5 top/bottom layers, 2
 All of these are plain calipers readings except M03. Typing the numbers in chat is enough.
 
 ---
+
+**M18 (P0, before printing lid/deck):** TI-C5M coupon result: final `ti_tab_slot` and `ti_fin_slot`.
 
 **M16 (P0, V2 builds):** fan mounting-ear positions and cable exit on your actual fan (2017 and 2019 fans differ).
 

@@ -116,17 +116,31 @@ axis_y    = D - hinge_r;                // 109.0
 axis_z    = deck_h + bumper + lid_h/2;  // 28.0
 open_stop = 160;                        // hard stop (deg)
 flex_id   = 6.4;                        // flex-barrel bore (>= 4.5 req.)
-fh_d      = 6.0;  fh_len = 18.0;        // micro friction hinge barrel  // VERIFY BOM
+// Reell TI-C5M-0.15-02 torque insert x2 (sales drawing TI-C5M rev P, sheets 2 & 4).
+// Housing (zinc, pressed into the LID knuckle): Ø5 x 10 body + anti-rotation tab 2 wide reaching 7.7 from the axis.
+// Shaft end (-02 single fin, dropped into a capped DECK saddle): Ø5 x 6.2, fin 3.6 wide reaching 3.7 from the axis.
+// 360° free rotation, no stop -> the 160° stop is the flex-rotor tongue against the cradle window (see flip_shell.scad).
+ti_d         = 5.0;    ti_len  = 10.0;  ti_total = 16.2;   // housing Ø, housing length, overall length
+ti_tab_w     = 2.0;    ti_tab_r = 7.7;  ti_shoulder_r = 3.7; // tab width, tab tip from axis, Ø5-wide shoulder depth
+ti_fin_w     = 3.6;    ti_fin_r = 3.7;                       // shaft-end fin width and tip radius
+ti_bore      = 5.05;   // Reell D2 (housing bore) - same for shaft-end slip bore in the printed saddle
+ti_tab_slot  = 1.8;    // Reell L3 = 1.7 (Delrin press) / 1.9 (die-cast); 1.8 for FDM  // VERIFY with test coupon
+ti_fin_slot  = 3.6;    // fin key slot width (Reell L7 = 3.2 Delrin press); radial drop-in -> line fit  // VERIFY coupon
+ti_fin_depth = 3.8;    // key-slot depth from axis (fin 3.7 + 0.1)
+ti_shaft_pocket = 7.0; // Reell L6
+ti_tab_ang   = 160;    // tab direction in the lid (closed frame, from +Y toward +Z): into the lid plate, clear of the bezel split
+ti_torque    = 0.15;   // N·m nominal each, ±30 %  -> pair 0.21–0.39 N·m vs 0.186 N·m required
 // knuckle segments along X: [x0, x1, owner, kind]
 knuckles = [
-  [ 40.0,  50.0, "deck", "fh"   ],  // friction hinge L — fixed leaf
-  [ 50.3,  60.0, "lid",  "fh"   ],  // friction hinge L — moving leaf
-  [ 60.3,  84.0, "deck", "flexA"],  // LCD eDP extension FPC (clock-spring sleeve)
+  [ 37.0,  49.0, "deck", "ti"   ],  // TI-C5M L shaft-end saddle + screw-on cap (M2 at X 39.5)
+  [ 49.3,  60.0, "lid",  "ti"   ],  // TI-C5M L housing (pressed in from the X 49.3 face)
+  [ 60.3,  84.0, "deck", "flexA"],  // LCD eDP extension FPC (clock-spring sleeve) + 160° stop
   [ 84.3,  93.7, "lid",  "spine"],
-  [ 94.0, 112.0, "deck", "flexB"],  // touch + ALS FPCs
-  [112.3, 127.7, "lid",  "fh"   ],  // friction hinge R — moving leaf
-  [128.0, 138.0, "deck", "fh"   ]   // friction hinge R — fixed leaf
+  [ 94.0, 112.0, "deck", "flexB"],  // touch + ALS FPCs + 160° stop
+  [112.3, 127.7, "lid",  "ti"   ],  // TI-C5M R housing (pressed in from the X 127.7 face)
+  [128.0, 141.0, "deck", "ti"   ]   // TI-C5M R shaft-end saddle + screw-on cap (M2 at X 138.5)
 ];
+ti_cap_screw_off = 2.5;   // cap screw X offset from the outer end of a deck TI knuckle
 
 // ---------- Ports & cooling (deck coords; from X-ray, Rev A.1) --------
 usbc_x   = W/2 + 0.0;  usbc_z = board_z + pcb_t/2;            // X from X-ray; Z VERIFY M09

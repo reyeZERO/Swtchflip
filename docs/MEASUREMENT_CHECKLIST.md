@@ -61,6 +61,13 @@ Tools: digital calipers (0.01 mm), a feeler gauge, and a flat steel rule. Measur
 | M11 | Power/volume flex length to reach the left side wall | — | |
 | M12 | microSD slot position on the board (X, Y from the USB-C centre) | candidate only | |
 
+## Hinge fit (M18), P0, before printing the lid and deck
+| # | Measurement | Current value in CAD | Your value |
+|---|---|---|---|
+| M18a | `ti_coupon` "H": tab slot width that gives a firm press with no cracking | 1.8 | |
+| M18b | `ti_coupon` "S": fin slot width with zero rotational play | 3.6 | |
+| M18c | Measured TI-C5M housing Ø and tab width (calipers) | 5.0 / 2.0 | |
+
 ## Cross-check (M01b), P2
 | # | Measurement | Your value |
 |---|---|---|

@@ -175,7 +175,7 @@ module deck_top() {
     for (m=magnets) translate([m[0], m[1], deck_h-mag_h-0.4]) cylinder(d=mag_d, h=mag_h); // 0.4 skin left on face
     lid_clearance_from_deck();
     }
-    deck_knuckles();   // added after the lid-sweep cut so the 160° stop lugs survive
+    deck_knuckles();   // added after the lid-sweep cut so the cradle stop faces survive
    }
     // flex-cable pass-through slots from towers into deck interior
     for (k=knuckles) if (k[3]=="flexA" || k[3]=="flexB")
@@ -192,21 +192,90 @@ module deck_knuckles() for (k=knuckles) if (k[2]=="deck") difference() {
   union() {
     translate([k[0], axis_y, axis_z]) rotate([0,90,0]) cylinder(r=hinge_r, h=k[1]-k[0]);
     translate([k[0], axis_y-hinge_r, deck_h-0.5]) cube([k[1]-k[0], 2*hinge_r, axis_z-deck_h+0.5 - (isflex ? 1.4 : 0)]);
-    // 160° stop lug on the face that meets the lid friction-hinge knuckle
-    if (k[3]=="fh") {
-      lx = (k[0] < W/2) ? k[1] : k[0]-1.5;
-      translate([lx, axis_y, axis_z]) rotate([0,90,0]) rotate([0,0,-90]) stop_sector(3.6, hinge_r-0.4, 22, 1.5);
-    }
   }
-  // bore
-  translate([k[0]-1, axis_y, axis_z]) rotate([0,90,0])
-    cylinder(d=(k[3]=="fh") ? fh_d+2*fit_slide : flex_id, h=k[1]-k[0]+2);
-  // clock-spring cradle: 180°+ window over the top for the lid rotor tongue
+  if (k[3]=="ti") {
+    // upper half is the separate screw-on cap (part "ti_caps"); saddle keeps the lower half
+    translate([k[0]-1, axis_y-hinge_r-1, axis_z]) cube([k[1]-k[0]+2, 2*hinge_r+2, hinge_r+2]);
+    ti_shaft_cut(k);
+    translate([ti_screw_x(k), axis_y, axis_z-ins_M2[1]-0.5]) cylinder(d=ins_M2[0], h=ins_M2[1]+0.51);   // M2 insert
+  } else {
+    // clock-spring bore
+    translate([k[0]-1, axis_y, axis_z]) rotate([0,90,0]) cylinder(d=flex_id, h=k[1]-k[0]+2);
+  }
+  // clock-spring cradle window = swept path of the lid rotor tongue 0..open_stop.
+  // The window's far edge is the 160° STOP: the tongue's top face lands flat on it over the full cradle length.
   if (isflex) {
-    yz_sector(k[0]+wall_min, k[1]-k[0]-2*wall_min, hinge_r+1, -35, 195);
+    tongue_sweep(k[0]+wall_min, k[1]-k[0]-2*wall_min);
     translate([k[0]+wall_min, axis_y-hinge_r-1, axis_z-1.4]) cube([k[1]-k[0]-2*wall_min, hinge_r+1, 1.4]);
   }
 }
+
+// ---- Reell TI-C5M helpers -------------------------------------------------
+function ti_left(k)    = (k[0] < W/2);
+function ti_screw_x(k) = ti_left(k) ? k[0]+ti_cap_screw_off : k[1]-ti_cap_screw_off;
+// shaft-end pocket in a deck TI knuckle: Ø bore + fin key slot pointing -Z, open at the gap face
+module ti_shaft_cut(k) {
+  x0 = ti_left(k) ? k[1]-ti_shaft_pocket : k[0]-0.01;
+  translate([x0, axis_y, axis_z]) rotate([0,90,0]) cylinder(d=ti_bore, h=ti_shaft_pocket+0.01);
+  translate([x0, axis_y-ti_fin_slot/2, axis_z-ti_fin_depth]) cube([ti_shaft_pocket+0.01, ti_fin_slot, ti_fin_depth]);
+}
+// housing pocket in a lid TI knuckle (closed frame): Ø bore + Ø5-wide shoulder + tab slot toward ti_tab_ang
+module ti_housing_profile(bore, slot, extra) rotate(ti_tab_ang) union() {
+  circle(d=bore, $fn=48);
+  translate([0,-bore/2]) square([ti_shoulder_r, bore]);
+  translate([0,-slot/2]) square([ti_tab_r+extra, slot]);
+}
+module ti_housing_cut(k) {
+  x0 = ti_left(k) ? k[0]-0.01 : k[1]-ti_len;
+  translate([x0, axis_y, axis_z]) rotate([90,0,90]) linear_extrude(ti_len+0.01) ti_housing_profile(ti_bore, ti_tab_slot, 0.3);
+}
+// screw-on caps for the deck TI saddles (print flat side down)
+module ti_caps() for (k=knuckles) if (k[2]=="deck" && k[3]=="ti") difference() {
+  intersection() {
+    translate([k[0], axis_y, axis_z]) rotate([0,90,0]) cylinder(r=hinge_r, h=k[1]-k[0]);
+    translate([k[0]-1, axis_y-hinge_r-1, axis_z]) cube([k[1]-k[0]+2, 2*hinge_r+2, hinge_r+1]);
+  }
+  ti_shaft_cut(k);
+  translate([ti_screw_x(k), axis_y, axis_z-1]) cylinder(d=clr_M2, h=hinge_r+2);
+  translate([ti_screw_x(k), axis_y, axis_z+hinge_r-2.0]) cylinder(d=head_M2, h=3);   // M2 x 8 cap head counterbore
+}
+// TI-C5M mock (for checks/renders): housing rides with the lid, shaft end with the deck
+module ti_mock_housing() for (k=knuckles) if (k[2]=="lid" && k[3]=="ti") {
+  x0 = ti_left(k) ? k[0] : k[1]-ti_len;
+  translate([x0, axis_y, axis_z]) rotate([90,0,90]) linear_extrude(ti_len) ti_housing_profile(ti_d, ti_tab_w, 0);
+}
+module ti_mock_shaft() for (k=knuckles) if (k[2]=="deck" && k[3]=="ti") {
+  len = ti_total-ti_len;
+  x0 = ti_left(k) ? k[1]+0.3-len : k[0]-0.3;
+  translate([x0, axis_y, axis_z]) rotate([0,90,0]) cylinder(d=ti_d, h=len);
+  translate([x0, axis_y-ti_fin_w/2, axis_z-ti_fin_r]) cube([len, ti_fin_w, ti_fin_r]);
+}
+// fit-test coupon: print in the same material/settings as the lid & deck, then try both TI-C5M press fits
+// left block = lid housing pocket (tab slot), right block = deck shaft-end saddle (fin key slot, open top like the real saddle)
+module ti_coupon() {
+  difference() {
+    translate([-8,-11,0]) cube([16,16,ti_len]);
+    translate([0,0,-0.01]) linear_extrude(ti_len+0.02) rotate(-90-ti_tab_ang) ti_housing_profile(ti_bore, ti_tab_slot, 0.3);
+    translate([-7,3.5,ti_len-0.6]) linear_extrude(0.61) text(str("H ", ti_tab_slot), size=2.2);
+  }
+  translate([20,0,0]) difference() {
+    translate([-7,-7,0]) cube([14,10,ti_shaft_pocket+1]);
+    translate([0,0,1]) cylinder(d=ti_bore, h=ti_shaft_pocket+1, $fn=48);
+    translate([-ti_fin_slot/2,-ti_fin_depth,1]) cube([ti_fin_slot, ti_fin_depth, ti_shaft_pocket+1]);
+    translate([-ti_bore/2, 0, 1]) cube([ti_bore, 5, ti_shaft_pocket+1]);   // open top (saddle)
+    translate([-6.5,-6.9,ti_shaft_pocket+0.4]) linear_extrude(0.61) text(str("S ", ti_fin_slot), size=2.2);
+  }
+}
+// swept volume of the rotor tongue from -3° (closed-side clearance) to open_stop, clipped to the cradle (r <= hinge_r+1)
+module tongue_sweep(x0, len) translate([x0, axis_y, axis_z]) rotate([90,0,90]) linear_extrude(len) intersection() {
+  circle(r=hinge_r+1, $fn=64);
+  union() for (a=[-3:4:open_stop-1]) hull() {
+    rotate(-a) tongue2d(0.3);
+    rotate(-min(a+4, open_stop)) tongue2d(0.3);
+  }
+}
+// tongue section (closed frame, Y->x, Z->y); c = clearance on every face except the leading (top) face
+module tongue2d(c) translate([-(hinge_r+0.29)-c-2, -0.8-c]) square([hinge_r+0.29+2+c, 2.6+c]);
 
 module stop_sector(r0, r1, ang, h) linear_extrude(h)   // true annular sector 0..ang (any angle)
   polygon(concat([for (a=[0:2:ang]) [r1*cos(a), r1*sin(a)]], [[r1*cos(ang), r1*sin(ang)], [r0*cos(ang), r0*sin(ang)]],
@@ -231,13 +300,10 @@ module lid_body() difference() {
     translate([k[0]-0.3, axis_y, axis_z]) rotate([0,90,0]) cylinder(r=hinge_r+0.3, h=k[1]-k[0]+0.6);
     translate([k[0]-0.3, axis_y-hinge_r-0.3, lz0-1]) cube([k[1]-k[0]+0.6, 2*hinge_r+1, lid_h+2]);
   }
-  // knuckle bores
-  for (k=knuckles) if (k[2]=="lid") translate([k[0]-1, axis_y, axis_z]) rotate([0,90,0])
-    cylinder(d=(k[3]=="fh") ? fh_d+2*fit_slide : flex_id, h=k[1]-k[0]+2);
-  // 160° stop pocket (arc = open_stop + lug) in lid friction-hinge knuckle faces
-  for (k=knuckles) if (k[2]=="lid" && k[3]=="fh") {
-    fx = (k[0] < W/2) ? k[0]-0.01 : k[1]-1.8+0.01;
-    translate([fx, axis_y, axis_z]) rotate([0,90,0]) rotate([0,0,-90]) stop_sector(3.3, hinge_r-0.1, 22+open_stop, 1.8);
+  // knuckle bores: spine keeps the flex bore, TI knuckles get the TI-C5M housing pocket
+  for (k=knuckles) if (k[2]=="lid") {
+    if (k[3]=="ti") ti_housing_cut(k);
+    else translate([k[0]-1, axis_y, axis_z]) rotate([0,90,0]) cylinder(d=flex_id, h=k[1]-k[0]+2);
   }
 }
 
@@ -296,7 +362,7 @@ module stick_cradle() difference() {    // lowers the stick module by stick_R be
 }
 
 // ---------------- assemblies ----------------------------------------
-module lid_parts() { color("DimGray") lid_back(); color("SlateGray") lid_bezel(); }
+module lid_parts() { color("DimGray") lid_back(); color("SlateGray") lid_bezel(); color("Silver") ti_mock_housing(); }
 module glass_mock() color([0.1,0.2,0.35,0.6]) translate([(W-glass_w)/2, glass_y0, lz0+bezel_lip]) cube([glass_w, glass_d, glass_t]);
 module board_mock() {
   color([0.1,0.5,0.2,0.6]) translate([0,0,board_z]) linear_extrude(pcb_t) polygon(board_poly);
@@ -313,7 +379,7 @@ echo(str("GATE  R Joy-Con over I/O module margin = ", gate_R_io, " mm   (need >=
 gate_slot_web = shoulder_lower_z[0] - (gc_z + gc_cut[1]/2);
 echo(str("GATE  rear-wall web game-card slot -> ZR window = ", gate_slot_web, " mm (need >= 1.2)"));
 assert(gate_L_stick >= 0.5 && gate_R_io >= 0.3 && gate_slot_web >= 1.2, "clearance gate failed — see GATE echoes");
-module deck_parts() { color("Gainsboro") deck_bottom(); color("WhiteSmoke") deck_top(); board_mock(); }
+module deck_parts() { color("Gainsboro") deck_bottom(); color("WhiteSmoke") deck_top(); color("WhiteSmoke") ti_caps(); color("Silver") ti_mock_shaft(); board_mock(); }
 module open_lid(a) translate([0,axis_y,axis_z]) rotate([-a,0,0]) translate([0,-axis_y,-axis_z]) children();
 
 if (part=="deck_bottom") deck_bottom();
@@ -321,6 +387,10 @@ else if (part=="deck_top") deck_top();
 else if (part=="lid_back") lid_back();
 else if (part=="lid_bezel") lid_bezel();
 else if (part=="dpad") dpad();
+else if (part=="ti_caps") ti_caps();
+else if (part=="ti_coupon") ti_coupon();
+else if (part=="ti_mock_housing") ti_mock_housing();
+else if (part=="ti_mock_shaft") ti_mock_shaft();
 else if (part=="btn_cap") btn_cap();
 else if (part=="stick_cradle") stick_cradle();
 else if (part=="assembly_closed") { deck_parts(); lid_parts(); glass_mock(); }
