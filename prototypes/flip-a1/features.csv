@@ -1,0 +1,50 @@
+feature,x,y,z,mm
+Deck M2,-95,-44,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,-92,-44,41,OD 7.6 / through 2.4
+Deck M2,-95,0,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,-92,0,41,OD 7.6 / through 2.4
+Deck M2,-95,44,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,-92,44,41,OD 7.6 / through 2.4
+Carrier M2,-61,-48,5,OD 7.6
+Carrier M2,-61,48,5,OD 7.6
+Magnetic catch,-92,-30,32,5.4 x 2.15 each
+fixed hinge start,-82,63,32,length 16.0 / OD 13 / bore 8.4
+moving hinge start,-65.6,63,32,length 18.0 / OD 13 / bore 8.4
+Stick,-75,15,20,15.5 throat / 31 mouth
+D-pad,-75,-15,28,21 x 7 cross
+Minus,-53,33,28,6.6 bore
+Capture,-53,-33,28,6.6 bore
+ZL,-85,54,5,19 x 7 rear
+L,-85,54,14,19 x 7 rear
+Deck M2,95,-44,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,92,-44,41,OD 7.6 / through 2.4
+Deck M2,95,0,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,92,0,41,OD 7.6 / through 2.4
+Deck M2,95,44,0,OD 7.6 / through 2.4 / counterbore 4.6 x 2
+Lid M2,92,44,41,OD 7.6 / through 2.4
+Carrier M2,61,-48,5,OD 7.6
+Carrier M2,61,48,5,OD 7.6
+Magnetic catch,92,-30,32,5.4 x 2.15 each
+fixed hinge start,66,63,32,length 16.0 / OD 13 / bore 8.4
+moving hinge start,47.6,63,32,length 18.0 / OD 13 / bore 8.4
+Stick,75,-15,20,15.5 throat / 31 mouth
+A,82.69,15.0,28,7.86 bore
+B,75.0,7.31,28,7.86 bore
+X,75.0,22.69,28,7.86 bore
+Y,67.31,15.0,28,7.86 bore
+Plus,53,33,28,6.6 bore
+Home,53,-33,28,6.6 bore
+ZR,85,54,5,19 x 7 rear
+R,85,54,14,19 x 7 rear
+USB-C,0,-54,8,15 x 8 wall
+microSD,43,-54,7,19 x 6 wall
+Game,-45,54,7,31 x 10 wall
+Audio,-68,54,7,10 x 10 wall
+Power,65,54,9,8 x 6 wall
+Vol,49,54,9,18 x 6 wall
+Outlet,18,54,6,36 x 12 wall
+Battery fence,-46.5,0,7,inside 76.5 x 72.8 / 5 high
+Button PCB land,-75,-30,23,23 x 3.2
+Button PCB land,-75,0,23,23 x 3.2
+Button PCB land,75,0,23,23 x 3.2
+Button PCB land,75,30,23,23 x 3.2

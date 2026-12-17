@@ -79,6 +79,10 @@ python3 tools/internal.py stl cad/params.scad # battery / board / I/O vs shell
 
 Coordinates: the origin is the deck's front-left-bottom corner. +X runs to the right, +Y toward the hinge and +Z up. Full tables are in `DESIGN.md` §3 and §5.
 
+## Fit review
+
+See the [scan comparison and clearance checks](docs/FIT_REVIEW.md) and [printable Mariko worksheet](reference/Mariko-checklist.pdf). The [alternate Python prototype](prototypes/flip-a1/) uses a different footprint. Keep its parts separate from the main OpenSCAD build.
+
 ## Contributing measurements
 
 Open an issue, or edit [`docs/MEASUREMENT_CHECKLIST.md`](docs/MEASUREMENT_CHECKLIST.md) with your caliper readings. Each value maps to a `VERIFY Mxx` tag in `cad/params.scad`.

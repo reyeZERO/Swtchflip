@@ -1,0 +1,28 @@
+PASS HAC-003 against all printed parts
+PASS clear space against all printed parts
+PASS: nominal pack footprint fully supported
+Dpad 1 True 1.43
+Minus 1 True 0.18
+Capture 1 True 0.18
+ZL 1 True 1.09
+L 1 True 1.09
+A 1 True 0.25
+B 1 True 0.25
+X 1 True 0.25
+Y 1 True 0.25
+Plus 1 True 0.18
+Home 1 True 0.18
+ZR 1 True 1.09
+R 1 True 1.09
+Outlet_duct 1 True 1.98
+Gauge_-1 1 True 0.92
+Gauge_1 1 True 0.92
+Carrier 1 True 31.04
+Loop_cover 1 True 1.21
+Flex_trough 1 True 0.94
+Flex_retainer 1 True 0.23
+Deck_bottom 1 True 68.16
+Deck_top 1 True 62.51
+Lid_inner 1 True 16.31
+Lid_outer 1 True 57.07
+PASS: single solid and volume checks, all closed pairs and sampled lid sweep
