@@ -1,0 +1,13 @@
+feature,console_x_mm,console_y_mm,deck_X_mm,deck_Y_mm,size_mm,confidence,note
+scale,,,,,6.07 px/mm,±1%,from 239 mm overall width and 102 mm Joy-Con height; image deskewed 2.44 deg
+battery_cell,-75.8..-7.2,9.2..74.6,13.2..81.8,29.2..94.6,68.5 x 65.4,±1 mm,cell; PCM strip below to y~85
+battery_envelope,-78..-6,9..85,11..83,18.8..94.8,72 x 76 (used),±1.5 mm,thickness NOT visible (M05)
+fan_hub_axis,12.3,34.3,101.3,69.5,impeller Ø27.1; housing Ø~40.5,±0.5 mm,
+heatsink_fin_block,-5..37,1..14,84..126,89.8..102.8,42 wide,±1 mm,exhaust at OEM top edge -> deck rear wall
+usb_c,0.0,~99,89.0,~4.8,shell ~9 wide,±0.5 mm,width matches 8.94 mm receptacle (scale check)
+game_card_reader,48..76,10..38,137..165,65.8..93.8,28 x 28,±1 mm,separate daughterboard (off mainboard)
+audio_jack_3.5,43.5,3..15,132.5,88.8..100.8,~6 x 12,±1 mm,on the game-card daughterboard
+power_vol_buttons,-74 / -64 / -53,1..5,15 / 25 / 36,~101,,±2 mm,OEM top-left; relocated to left side wall
+speaker_L,-65.6,91.7,23.4,12.1,~17 x 11,±1.5 mm,
+speaker_R,64.8,90.3,153.8,13.5,~17 x 11,±1.5 mm,
+microSD_candidate,59..74,47..56,148..163,47.8..56.8,,LOW,unconfirmed: verify M12

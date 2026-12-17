@@ -1,0 +1,11 @@
+id,deck_X_mm,deck_Y_mm,console_x_mm,console_y_mm,xray_post_within_mm,mount
+A,166.1,63.8,77.1,40.0,1.2,floor pin (under R Joy-Con)
+B,135.0,79.3,46.0,24.5,1.2,Deck-Top boss M2
+C,121.4,42.7,32.4,61.1,1.8,Deck-Top boss M2 (heatsink)
+D,85.5,43.4,-3.5,60.4,none (6.3),Deck-Top boss Ø5 optional
+E,145.7,22.7,56.7,81.1,none (5.8),floor pin (under R Joy-Con)
+F,122.1,11.1,33.1,92.7,0.9,Deck-Top boss M2 (heatsink)
+G,95.6,7.2,6.6,96.6,1.8,Deck-Top boss M2
+H,82.2,7.2,-6.8,96.6,1.6,Deck-Top boss M2
+I,80.3,4.2,-8.7,99.6,2.2,Deck-Top boss M2 (D-shaped at wall)
+J,54.8,7.9,-34.2,95.9,none (7.6),Deck-Top boss optional
